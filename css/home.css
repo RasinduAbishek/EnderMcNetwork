@@ -1,0 +1,1355 @@
+/* ================================================
+   home.css  –  Ender MC Network  |  Homepage Styles
+   Sections:
+     1. Base Reset
+     2. Navbar
+     3. First Section (Hero)
+     4. Second Section (Game Modes)
+     5. Third Section (Events)
+     6. Responsive Media Queries
+================================================ */
+
+
+/* ================================================
+   1. BASE RESET
+================================================ */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden; /* prevent horizontal scroll from absolute elements */
+}
+
+
+/* ================================================
+   2. NAVBAR
+================================================ */
+
+/* Navbar bar – positioned at top center, transparent background.
+   Actual background is applied on the ::before pseudo-element
+   so the logo can overlap the top edge without being clipped. */
+.navbar {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    right: 0;
+    width: 1300px;
+    height: 70px;
+    margin: auto;
+    background: transparent;
+    z-index: 100;
+    overflow: visible;
+}
+
+/* Dark purple gradient background + cyber clip-path border + neon glow.
+   Using ::before so the logo image can sit above the bar edge (z-index 101). */
+.navbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    /* Dark-to-mid-purple gradient fills the bar */
+    background: linear-gradient(135deg,
+        rgba(20, 0, 30, 0.95) 0%,
+        rgba(40, 0, 60, 0.90) 30%,
+        rgba(60, 0, 80, 0.85) 50%,
+        rgba(40, 0, 60, 0.90) 70%,
+        rgba(20, 0, 40, 0.95) 100%
+    );
+
+    /* Octagonal "cyber" shape – cuts the four corners at 45° */
+    clip-path: polygon(
+        25px 0,
+        calc(100% - 25px) 0,
+        100% 25px,
+        100% calc(100% - 25px),
+        calc(100% - 25px) 100%,
+        25px 100%,
+        0 calc(100% - 25px),
+        0 25px
+    );
+
+    border: 2px solid #ec1cff;
+
+    /* Multi-layer neon purple glow */
+    box-shadow:
+        0 0 10px #ec1cff,
+        0 0 20px rgba(236, 28, 255, 0.6),
+        0 0 30px rgba(180, 0, 255, 0.4),
+        inset 0 0 15px rgba(236, 28, 255, 0.3),
+        inset 0 0 30px rgba(140, 0, 255, 0.2);
+
+    z-index: -1;
+    animation: navbarGlow 3s ease-in-out infinite;
+}
+
+/* Glow pulses brighter at 50% to create a breathing effect */
+@keyframes navbarGlow {
+    0%, 100% {
+        box-shadow: 0 0 10px #ec1cff,
+                    0 0 20px rgba(236, 28, 255, 0.6),
+                    inset 0 0 15px rgba(236, 28, 255, 0.3);
+        border-color: #ec1cff;
+    }
+    50% {
+        box-shadow: 0 0 20px #ec1cff,
+                    0 0 40px rgba(236, 28, 255, 0.8),
+                    0 0 60px rgba(180, 0, 255, 0.5),
+                    inset 0 0 25px rgba(236, 28, 255, 0.5);
+        border-color: #ff1cec;
+    }
+}
+
+/* Brand logo – absolutely positioned so it floats above the bar center.
+   Duplicate left values are intentional: last one (605px) wins. */
+.navbar-brand img {
+    position: absolute;
+    top: -20px;      /* pulls logo above the navbar bar */
+    left: 605px;     /* horizontally centered at 1300px bar width */
+    z-index: 101;
+    width: 90px;
+    height: auto;
+    border: rgba(255, 0, 0, 0) solid 1px; /* invisible border kept for spacing reference */
+    animation: float 4s ease-in-out infinite;
+    transition: 0.5s;
+    filter: drop-shadow(0 0 15px rgba(236, 28, 255, 0.8));
+}
+
+/* Smooth vertical float animation used by both navbar logo and hero logo */
+@keyframes float {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Hover: brighter glow + slight scale up */
+.navbar-brand img:hover {
+    filter: drop-shadow(0 20px 40px #ec1cff) drop-shadow(0 0 20px #ff1cec);
+    scale: 1.1;
+    transition: 0.5s;
+}
+
+/* Individual nav link wrapper – absolutely positioned inside the navbar */
+.nav-link {
+    position: absolute;
+    width: 130px;
+    height: 50px;
+    top: 10px;
+    border: 1px solid transparent;
+    transition: 0.3s;
+}
+
+/* Link label text */
+.nav-link p {
+    position: absolute;
+    top: 14px;
+    right: 40px;
+    color: white;
+    font-size: 18px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    transition: 0.3s;
+}
+
+/* Link icon (SVG image, white-filtered) */
+.nav-ico {
+    position: absolute;
+    width: 18px;
+    height: auto;
+    top: 14px;
+    left: 0;
+    /* CSS filter converts the SVG to white */
+    filter: brightness(0) saturate(100%) invert(99%) sepia(38%) saturate(2%) hue-rotate(111deg) brightness(112%) contrast(101%);
+    transition: 0.3s;
+}
+
+/* Horizontal positions of the three nav links */
+.n1 { left: 50px; }
+.n2 { left: 190px; }
+.n3 { left: 330px; }
+
+/* CONTACT link fine-tuned (longer word needs tighter right offset) */
+.n3 p   { right: 5px; }
+.n3 img { top: 16px; }
+
+/* .act class is toggled by jQuery on mouseenter/mouseleave */
+.act p {
+    color: #ec1cff;
+    text-shadow: 0 0 15px #ec1cff;
+    transition: 0.3s;
+}
+.act .nav-ico {
+    /* CSS filter converts icon to neon purple */
+    filter: brightness(0) saturate(100%) invert(20%) sepia(100%) saturate(4000%) hue-rotate(280deg) brightness(120%) contrast(100%);
+    transition: 0.3s;
+}
+
+/* ── Underline bar that slides in on hover / active ── */
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -11px;
+    width: 0%;           /* starts invisible */
+    height: 3px;
+    background: linear-gradient(90deg, #ec1cff, #ff1cec, #ec1cff);
+    border-radius: 20px;
+    box-shadow:
+        0 0 10px #ec1cff,
+        0 0 20px #ec1cff,
+        0 0 30px rgba(236, 28, 255, 0.5);
+    transition: 0.4s ease;
+}
+
+/* Expand underline to full width on hover or active state */
+.nav-link:hover::after,
+.nav-link.active::after { width: 100%; }
+
+/* Purple text on hover / active */
+.nav-link:hover p,
+.nav-link.active p {
+    color: #ec1cff;
+    text-shadow: 0 0 15px #ec1cff, 0 0 25px rgba(236, 28, 255, 0.7);
+}
+
+/* Purple icon on hover / active */
+.nav-link:hover .nav-ico,
+.nav-link.active .nav-ico {
+    filter:
+        brightness(0)
+        saturate(100%)
+        invert(20%)
+        sepia(100%)
+        saturate(4000%)
+        hue-rotate(280deg)
+        brightness(120%)
+        contrast(100%);
+    transition: 0.3s;
+}
+
+/* Outer glow on the link element itself */
+.nav-link:hover,
+.nav-link.active {
+    filter: drop-shadow(0 0 15px rgba(236, 28, 255, 0.8));
+}
+
+/* ── Auth buttons container (right side of navbar) ── */
+.nav-auth {
+    position: absolute;
+    right: 40px;
+    top: 15px;
+    display: flex;
+    gap: 15px;
+}
+
+/* Shared styles for both auth buttons */
+.login-btn,
+.register-btn {
+    width: 120px;
+    height: 42px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 42px;
+    text-decoration: none;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.4s ease;
+}
+
+/* LOGIN – ghost style: transparent bg, subtle border, frosted glass blur */
+.login-btn {
+    border: 1px solid rgba(236, 28, 255, 0.6);
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+}
+
+.login-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(236, 28, 255, 0.7);
+}
+
+/* REGISTER – solid gradient fill */
+.register-btn {
+    background: linear-gradient(135deg, #ec1cff, #7a00ff);
+    box-shadow: 0 0 20px rgba(236, 28, 255, 0.5);
+}
+
+.register-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 40px rgba(236, 28, 255, 0.8);
+}
+
+
+/* ================================================
+   3. FIRST SECTION  (Hero / Landing)
+================================================ */
+
+/* Wrapper – full width, height driven by content */
+.first-sec {
+    position: absolute;
+    width: 100%;
+    height: auto;
+    left: 0;
+    right: 0;
+}
+
+/* Background image – covers the entire viewport top area */
+.f-bg img {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 750px;
+    object-fit: cover;
+    z-index: -1;
+    filter: brightness(150%) saturate(120%); /* slightly brightened & vivid */
+}
+
+/* Placeholder div for the particles canvas (actual canvas injected by JS) */
+#particles {
+    position: absolute;
+    width: 100%;
+    height: 700px;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* Dark gradient overlay – fades the bg image to black toward the bottom */
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 750px;
+    background: linear-gradient(163deg,
+        rgba(0,0,0,0.36) 0%,
+        rgba(10,0,20,0.79) 28%,
+        rgba(0,0,0,1) 70%);
+}
+
+/* Full-screen background particle canvas injected by home.js.
+   Sits above the bg image but below the overlay (z-index: 2). */
+#bg-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 720px;
+    pointer-events: none; /* clicks pass through to elements below */
+    z-index: 2;
+}
+
+/* ── Hero Logo ── */
+.logo-container {
+    position: absolute;
+    margin-top: 200px;
+    left: 0;
+    z-index: 10;
+    border: 1px solid rgba(255, 0, 0, 0); /* invisible reference border */
+}
+
+/* Logo image: floating animation + shifting neon glow color */
+.logo-container img {
+    width: 280px;
+    animation: float 4s ease-in-out infinite,
+               logoColorShift 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #b300ff) drop-shadow(0 0 40px rgba(236, 28, 255, 0.6));
+    z-index: 2;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Glow color cycles through three purple hues */
+@keyframes logoColorShift {
+    0%, 100% { filter: drop-shadow(0 0 20px #b300ff)  drop-shadow(0 0 40px rgba(236, 28, 255, 0.6)); }
+    33%       { filter: drop-shadow(0 0 20px #ec1cff)  drop-shadow(0 0 40px rgba(255, 28, 236, 0.6)); }
+    66%       { filter: drop-shadow(0 0 20px #ff1c9d)  drop-shadow(0 0 40px rgba(255, 92, 236, 0.6)); }
+}
+
+/* ── Oval floor glow under the hero logo ── */
+
+/* Outer blurred halo – wider, softer */
+.logo-container::before {
+    content: "";
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 380px;
+    height: 50px;
+    background: radial-gradient(ellipse at center,
+        rgba(220, 40, 255, 0.80) 0%,
+        rgba(180, 0,  255, 0.50) 30%,
+        rgba(140, 0,  255, 0.20) 60%,
+        transparent              100%
+    );
+    border-radius: 50%;
+    filter: blur(12px);
+    z-index: 1;
+    animation: ovalPulse 3s ease-in-out infinite;
+}
+
+/* Inner bright core – tighter, with hard box-shadow rings */
+.logo-container::after {
+    content: "";
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 34px;
+    background: radial-gradient(circle,
+        rgba(255, 255, 255, 0.4) 5%,
+        rgba(236, 28, 255, 0.9) 35%,
+        rgba(180, 0, 255, 1) 70%);
+    border-radius: 50%;
+    box-shadow:
+        0 0 15px 5px  rgba(220, 0, 255, 1.00),
+        0 0 30px 10px rgba(190, 0, 255, 0.70),
+        0 0 60px 20px rgba(160, 0, 255, 0.35);
+    z-index: 1;
+    animation: ovalPulse 3s ease-in-out infinite;
+}
+
+/* Opacity pulse for both oval pseudo-elements */
+@keyframes ovalPulse {
+    0%   { opacity: 0.70; }
+    50%  { opacity: 1.00; }
+    100% { opacity: 0.70; }
+}
+
+/* Canvas for the rising logo particles (injected by home.js) */
+#logo-particles {
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 420px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* ── Hero Text Block ── */
+.t1 {
+    position: absolute;
+    width: 900px;
+    height: 400px;
+    top: 180px;
+    left: 320px;
+    border: 1px solid rgba(255, 0, 0, 0);
+}
+
+/* "WELCOME TO" image – centered within t1 */
+.t-img1 {
+    position: absolute;
+    width: 600px;
+    left: 150px;
+    filter: drop-shadow(0 0 10px rgba(236, 28, 255, 0.5));
+    animation: textGlow 4s ease-in-out infinite;
+    border: 1px solid rgba(255, 0, 0, 0);
+}
+
+/* "ENDER MC NETWORK" title image */
+.t-img2 {
+    position: absolute;
+    width: 900px;
+    height: 200px;
+    top: 50px;
+    filter: drop-shadow(0 0 25px #b300ff) drop-shadow(0 0 50px rgba(236, 28, 255, 0.4));
+    animation: titleGlow 5s ease-in-out infinite;
+    border: 1px solid rgba(255, 0, 0, 0);
+}
+
+/* Subtle glow pulse on the "WELCOME TO" sub-image */
+@keyframes textGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(236, 28, 255, 0.5)); }
+    50%       { filter: drop-shadow(0 0 20px rgba(236, 28, 255, 0.8)); }
+}
+
+/* Stronger glow pulse on the main title image */
+@keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 0 25px #b300ff) drop-shadow(0 0 50px rgba(236, 28, 255, 0.4)); }
+    50%       { filter: drop-shadow(0 0 35px #ec1cff) drop-shadow(0 0 70px rgba(255, 28, 236, 0.6)); }
+}
+
+/* Tagline paragraph */
+.t-p01 {
+    position: absolute;
+    width: 600px;
+    left: 150px;
+    top: 200px;
+    text-align: center;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 0 10px rgba(236, 28, 255, 0.3);
+    line-height: 1.6;
+    border: 1px solid rgba(255, 0, 0, 0);
+}
+
+/* ── CTA Button Bar ── */
+.b-bar {
+    position: absolute;
+    width: 300px;
+    height: 50px;
+    top: 250px;
+    left: 300px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 0, 0, 0);
+}
+
+/* Common styles for both CTA buttons */
+.b-bar a {
+    position: absolute;
+    width: 120px;
+    height: 40px;
+    color: white;
+    text-align: center;
+    line-height: 40px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.4s ease;
+    overflow: hidden; /* clips the shine sweep ::before */
+    z-index: 1;
+}
+
+.b-bar a span {
+    position: relative;
+    z-index: 2;
+}
+
+/* JOIN NOW – purple gradient */
+.join {
+    left: 0;
+    background: linear-gradient(135deg, #ec1cff 0%, #b300ff 50%, #8000ff 100%);
+    box-shadow: 0 0 20px rgba(236, 28, 255, 0.6);
+}
+
+/* Diagonal shine sweep effect on hover for JOIN */
+.join::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transform: rotate(45deg);
+    transition: 0.6s;
+}
+.join:hover::before { left: 100%; } /* sweeps the shine across on hover */
+
+/* RESPAWN – green gradient */
+.respwn {
+    right: 0;
+    background: linear-gradient(135deg, #00ff88 0%, #008d2a 50%, #005a1a 100%);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+}
+
+/* Diagonal shine sweep for RESPAWN */
+.respwn::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transform: rotate(45deg);
+    transition: 0.6s;
+}
+.respwn:hover::before { left: 100%; }
+
+/* "OR" text between the two buttons */
+.b-bar p {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 15px;
+    left: 140px;
+    color: white;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(236, 28, 255, 0.5);
+}
+
+/* Lift + stronger glow on hover */
+.join:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 30px rgba(236, 28, 255, 0.8), 0 0 40px rgba(236, 28, 255, 0.6);
+}
+.respwn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 30px rgba(0, 255, 136, 0.8), 0 0 40px rgba(0, 255, 136, 0.6);
+}
+
+/* ── Stats boxes (currently unused in HTML but styles kept) ── */
+.stats-container {
+    position: absolute;
+    top: 700px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 150px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 10;
+}
+
+.stat-box {
+    width: 250px;
+    height: 130px;
+    background: linear-gradient(135deg,
+        rgba(40, 0, 60, 0.8) 0%,
+        rgba(20, 0, 40, 0.9) 100%);
+    border: 2px solid #ec1cff;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.4s ease;
+    box-shadow:
+        0 0 20px rgba(236, 28, 255, 0.4),
+        inset 0 0 20px rgba(236, 28, 255, 0.1);
+}
+
+.stat-box:hover {
+    transform: translateY(-10px);
+    box-shadow:
+        0 10px 40px rgba(236, 28, 255, 0.8),
+        inset 0 0 30px rgba(236, 28, 255, 0.3);
+    border-color: #ff1cec;
+}
+
+.stat-icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-8px); }
+}
+
+.stat-number {
+    font-size: 42px;
+    font-weight: bold;
+    color: #ec1cff;
+    text-shadow: 0 0 20px rgba(236, 28, 255, 0.8);
+    margin: 5px 0;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+
+/* ================================================
+   4. SECOND SECTION  (Game Modes)
+================================================ */
+
+/* Google Fonts import for Poppins (weights 400, 600, 700, 900) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap');
+
+/* Section wrapper – full width, positioned below the hero */
+.second-sec {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 720px; /* sits just below the hero section */
+}
+
+/* Inner .wrap: dark gradient background with subtle purple radial glows */
+.wrap {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(180deg, #000 0%, #0d0018 30%, #160028 55%, #0d0018 80%, #000 100%);
+    position: relative;
+    padding: 70px 0 80px;
+    overflow: hidden;
+    min-height: 600px;
+}
+
+/* Two soft radial glows on the left and right sides of the section */
+.wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 22% 50%, rgba(236, 28, 255, 0.09) 0%, transparent 52%),
+        radial-gradient(circle at 78% 50%, rgba(180, 0,  255, 0.09) 0%, transparent 52%);
+    pointer-events: none;
+}
+
+/* Section heading block */
+.sec-hd {
+    text-align: center;
+    margin-bottom: 52px;
+    position: relative;
+    z-index: 2;
+}
+
+.sec-hd h2 {
+    font-size: 1.9rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 0 22px rgba(236, 28, 255, 0.85), 0 0 50px rgba(180, 0, 255, 0.5);
+    animation: gp 3s ease-in-out infinite;
+}
+
+.sec-hd p {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 1.5px;
+    margin-top: 8px;
+}
+
+/* Pulsing glow on the section title */
+@keyframes gp {
+    0%, 100% { text-shadow: 0 0 22px rgba(236, 28, 255, 0.85), 0 0 50px rgba(180, 0, 255, 0.5); }
+    50%       { text-shadow: 0 0 35px rgba(236, 28, 255, 1),    0 0 80px rgba(180, 0, 255, 0.75); }
+}
+
+/* 3-column grid: [left cards] [center logo 220px] [right cards] */
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    align-items: center;
+    gap: 0;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 10px;
+    position: relative;
+    z-index: 2;
+}
+
+/* ── Center logo column ── */
+.center-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+/* Particle canvas sits below the logo image (z-index 3 vs logo z-index 4) */
+canvas#lpc2 {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 3;
+    width: 230px;
+    height: 230px;
+}
+
+/* Center section logo */
+.logo-img {
+    width: 180px;
+    height: auto;
+    position: relative;
+    z-index: 4;
+    animation: floatY 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 22px #b300ff) drop-shadow(0 0 44px rgba(236, 28, 255, 0.55));
+}
+
+/* Slightly different float keyframes (no horizontal drift) */
+@keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-13px); }
+}
+
+/* Oval glow wrapper under center logo */
+.oval-outer {
+    position: relative;
+    width: 240px;
+    height: 34px;
+    margin-top: -6px;
+    z-index: 2;
+}
+
+/* Outer blurred halo for center oval */
+.oval-outer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+        rgba(220, 40, 255, 0.85) 0%,
+        rgba(180, 0,  255, 0.45) 40%,
+        transparent              100%);
+    border-radius: 50%;
+    filter: blur(10px);
+    animation: op 3s ease-in-out infinite;
+}
+
+/* Inner bright core for center oval */
+.oval-outer::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 5px;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 18px;
+    background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.38) 0%,
+        rgba(236, 28, 255, 1)     50%,
+        rgba(180, 0,  255, 0.85)  100%);
+    border-radius: 50%;
+    box-shadow:
+        0 0 20px 7px  rgba(220, 0, 255, 0.9),
+        0 0 45px 16px rgba(180, 0, 255, 0.5);
+    animation: op 3s ease-in-out infinite;
+}
+
+@keyframes op {
+    0%, 100% { opacity: 0.7; }
+    50%       { opacity: 1; }
+}
+
+/* Connector line helper (unused directly – JS draws SVG lines instead) */
+.connector {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Side card columns ── */
+.side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.side-col.left  { align-items: flex-end;   padding-right: 18px; }
+.side-col.right { align-items: flex-start; padding-left:  18px; }
+
+/* ── Game mode card ── */
+.gcard {
+    position: relative;
+    width: 100%;
+    max-width: 260px;
+    background: linear-gradient(135deg, rgba(18, 0, 30, 0.96) 0%, rgba(38, 0, 52, 0.9) 100%);
+    border: 1.5px solid rgba(236, 28, 255, 0.22);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+
+    /* Cards start invisible and off-screen; .vis class restores them */
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+/* Right-side cards slide in from the opposite direction */
+.side-col.right .gcard { transform: translateX(30px); }
+
+/* .vis is added by IntersectionObserver in home.js when card scrolls into view */
+.gcard.vis { opacity: 1; transform: translateX(0); }
+
+/* Radial glow that appears from the top of the card on hover */
+.gcard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% -10%, rgba(236, 28, 255, 0.2) 0%, transparent 65%);
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.gcard:hover::before { opacity: 1; }
+
+/* Lift + border brighten + shadow on hover */
+.gcard:hover {
+    border-color: rgba(236, 28, 255, 0.7);
+    transform: translateY(-6px) scale(1.03) !important; /* !important overrides slide-in transform */
+    box-shadow: 0 0 28px rgba(236, 28, 255, 0.35), 0 18px 36px rgba(0, 0, 0, 0.6);
+}
+
+/* Card header row: icon + game name */
+.gcard-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.gcard-ico  { font-size: 1.7rem; filter: drop-shadow(0 0 8px rgba(236, 28, 255, 0.55)); }
+.gcard-name { font-size: 0.78rem; font-weight: 800; letter-spacing: 3px; color: #fff; text-transform: uppercase; text-shadow: 0 0 10px rgba(236, 28, 255, 0.5); }
+
+/* Card description list */
+.gcard-desc { font-size: 0.68rem; color: rgba(255, 255, 255, 0.55); line-height: 1.85; margin-bottom: 12px; }
+.gcard-desc span { display: block; }
+
+/* Card footer: player count + PLAY NOW button */
+.gcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pct { font-size: 0.66rem; color: rgba(236, 28, 255, 0.8); font-weight: 600; }
+
+/* PLAY NOW button */
+.pbtn {
+    padding: 5px 14px;
+    background: linear-gradient(135deg, #ec1cff, #b300ff);
+    border: none;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    box-shadow: 0 0 12px rgba(236, 28, 255, 0.4);
+}
+.pbtn:hover { box-shadow: 0 0 26px rgba(236, 28, 255, 0.8); transform: scale(1.08); }
+
+/* Glowing bottom border that expands to full width on card hover */
+.cline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;             /* starts hidden */
+    height: 2px;
+    background: linear-gradient(90deg, #ec1cff, #ff80ff);
+    border-radius: 0 0 16px 16px;
+    transition: width 0.5s ease;
+}
+.gcard:hover .cline { width: 100%; }
+
+/* SVG element for the curved connector lines drawn by home.js */
+.conn-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+
+/* ================================================
+   5. THIRD SECTION  (Server Events)
+================================================ */
+
+/* Google Fonts: Rajdhani (titles) + Inter (body text) */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+/* Section wrapper – positioned below the game modes section */
+.t-sec {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 1400px;
+}
+
+/* Inner content area with dark gradient background */
+.ev-wrap {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #000 0%, #070010 30%, #0e0018 55%, #070010 80%, #000 100%);
+    padding: 72px 24px 90px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Two soft elliptical glows in the background */
+.ev-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 20% 40%, rgba(140, 0,  255, 0.12) 0%, transparent 100%),
+        radial-gradient(ellipse 60% 50% at 80% 60%, rgba(236, 28, 255, 0.08) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+/* ── Section header ── */
+
+/* Starts invisible; .vis added by IntersectionObserver in event_man.js */
+.ev-hd {
+    text-align: center;
+    margin-bottom: 56px;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: all 0.7s ease;
+}
+.ev-hd.vis { opacity: 1; transform: translateY(0); }
+
+/* Pill tag above the title ("Server Events") with a blinking dot */
+.ev-hd-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border: 1px solid rgba(236, 28, 255, 0.35);
+    border-radius: 40px;
+    background: rgba(236, 28, 255, 0.08);
+    margin-bottom: 18px;
+}
+
+.ev-hd-tag span {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: rgba(236, 28, 255, 0.9);
+    text-transform: uppercase;
+}
+
+/* Blinking live indicator dot inside the tag */
+.ev-hd-tag::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ec1cff;
+    box-shadow: 0 0 8px #ec1cff;
+    animation: liveBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes liveBlink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+}
+
+.ev-hd h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1;
+}
+
+/* "EVENTS" word is gradient-filled via background-clip trick */
+.ev-hd h2 span {
+    background: linear-gradient(90deg, #ec1cff, #b060ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.ev-hd p {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 1.5px;
+    margin-top: 12px;
+}
+
+/* 2-column responsive grid for event cards */
+.ev-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+/* ── Event card ── */
+
+/* Starts invisible + shifted down; animates in on scroll */
+.ecard {
+    background: linear-gradient(145deg, rgba(14, 0, 22, 0.98), rgba(28, 0, 42, 0.95));
+    border: 1px solid rgba(236, 28, 255, 0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.35s, box-shadow 0.35s;
+    cursor: pointer;
+}
+.ecard.vis { opacity: 1; transform: translateY(0); }
+
+/* Hover glow effect on event card */
+.ecard:hover {
+    border-color: rgba(236, 28, 255, 0.5);
+    box-shadow: 0 0 36px rgba(236, 28, 255, 0.18), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Image slider strip ── */
+.ecard-imgs {
+    position: relative;
+    height: 168px;
+    overflow: hidden;
+}
+
+/* Flex strip: all slides sit side by side; translateX moves between them */
+.img-slides {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s ease;
+}
+
+.img-slide {
+    min-width: 100%;
+    height: 100%;
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* Emoji placeholder shown when no image file is provided */
+.img-slide .ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.2rem;
+    background: linear-gradient(135deg, rgba(20, 0, 35, 1), rgba(60, 0, 90, 0.9));
+}
+
+.img-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Gradient overlay fades bottom of image into the card body */
+.imgs-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(14, 0, 22, 0.9) 0%, transparent 55%);
+    z-index: 1;
+}
+
+/* ── Image navigation (dots + arrow buttons) ── */
+.img-nav {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    z-index: 3;
+}
+
+/* Individual dot */
+.img-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s;
+}
+
+/* Active dot: purple pill shape */
+.img-dot.active {
+    background: #ec1cff;
+    width: 18px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px rgba(236, 28, 255, 0.7);
+}
+
+/* Left / right arrow buttons */
+.img-arr {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    font-size: 0.8rem;
+    transition: all 0.3s;
+    backdrop-filter: blur(4px);
+}
+.img-arr:hover  { background: rgba(236, 28, 255, 0.3); border-color: rgba(236, 28, 255, 0.6); }
+.img-arr.left   { left: 10px; }
+.img-arr.right  { right: 10px; }
+
+/* ── Badge row ── */
+.ecard-top     { padding: 14px 18px 0; }
+.badge-row     { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Base badge style */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+/* LIVE badge – red tint with blinking dot */
+.badge-live  { background: rgba(255, 60,  60,  0.12); border: 1px solid rgba(255, 80, 80, 0.4);  color: #ff7070; }
+.badge-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #ff4040; animation: liveBlink 1s infinite; }
+
+/* UPCOMING badge – purple tint */
+.badge-soon  { background: rgba(236, 28,  255, 0.10); border: 1px solid rgba(236, 28, 255, 0.35); color: #d060ff; }
+
+/* ENDED badge – grey, low opacity */
+.badge-ended { background: rgba(120, 120, 120, 0.10); border: 1px solid rgba(150, 150, 150, 0.25); color: rgba(200, 200, 200, 0.5); }
+
+/* CATEGORY badge – blue tint */
+.badge-cat   { background: rgba(100, 180, 255, 0.10); border: 1px solid rgba(100, 180, 255, 0.3);  color: #80c0ff; }
+
+/* ── Card body ── */
+.ecard-body  { padding: 14px 18px 18px; }
+.ecard-title { font-family: 'Rajdhani', sans-serif; font-size: 1.22rem; font-weight: 700; letter-spacing: 2.5px; color: #fff; text-transform: uppercase; margin-bottom: 8px; text-shadow: 0 0 18px rgba(236, 28, 255, 0.35); }
+.ecard-desc  { font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); line-height: 1.75; margin-bottom: 14px; }
+
+/* ── Meta info rows (Reward, Players) ── */
+.ecard-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.meta-row   { display: flex; align-items: center; justify-content: space-between; }
+.meta-item  { display: flex; align-items: center; gap: 7px; font-size: 0.67rem; }
+.meta-label { color: rgba(255, 255, 255, 0.35); letter-spacing: 0.5px; }
+.meta-val   { color: rgba(255, 255, 255, 0.8); font-weight: 500; }
+
+/* Coloured value variants */
+.meta-val.purple { color: #c070ff; }
+.meta-val.gold   { color: #f0c040; }
+.meta-val.green  { color: #50e090; }
+
+/* ── Countdown timer box ── */
+.ev-timer {
+    background: rgba(236, 28, 255, 0.06);
+    border: 1px solid rgba(236, 28, 255, 0.18);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.timer-label  { font-size: 0.6rem; color: rgba(236, 28, 255, 0.6); letter-spacing: 2px; text-transform: uppercase; }
+.timer-digits { display: flex; align-items: center; gap: 6px; }
+
+/* Each time unit block (days, hours, etc.) */
+.t-block { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.t-num   { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1; min-width: 26px; text-align: center; background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 2px 4px; }
+.t-lbl   { font-size: 0.5rem; color: rgba(255, 255, 255, 0.35); letter-spacing: 1px; text-transform: uppercase; }
+.t-sep   { font-family: 'Rajdhani', sans-serif; font-size: 1rem; color: rgba(236, 28, 255, 0.6); margin-top: -6px; }
+
+/* ── Card footer (Join button + share button) ── */
+.ecard-footer { display: flex; align-items: center; gap: 10px; }
+
+/* Main action button */
+.ev-btn {
+    flex: 1;
+    padding: 9px 0;
+    background: linear-gradient(135deg, #ec1cff, #9000ff);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 18px rgba(236, 28, 255, 0.3);
+}
+.ev-btn:hover { box-shadow: 0 0 32px rgba(236, 28, 255, 0.6); transform: translateY(-2px); }
+
+/* Disabled state for ended events */
+.ev-btn.ended        { background: rgba(80, 80, 80, 0.3); box-shadow: none; color: rgba(255, 255, 255, 0.35); cursor: not-allowed; }
+.ev-btn.ended:hover  { transform: none; box-shadow: none; }
+
+/* Share / external link button */
+.ev-share {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(236, 28, 255, 0.08);
+    border: 1px solid rgba(236, 28, 255, 0.25);
+    color: rgba(236, 28, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+}
+.ev-share:hover { background: rgba(236, 28, 255, 0.18); border-color: rgba(236, 28, 255, 0.5); }
+
+/* Small "posted X ago" timestamp shown above the event title */
+.posted-time {
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.28);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Tiny dot before the timestamp */
+.posted-time::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+
+/* ================================================
+   6. RESPONSIVE MEDIA QUERIES
+================================================ */
+
+/* Medium screens (tablets, smaller laptops) */
+@media (max-width: 1400px) {
+    .navbar         { width: 90%; }
+    .t1             { width: 80%; left: 10%; }
+    .stats-container { width: 80%; }
+}
+
+/* Small screens (mobile) */
+@media (max-width: 768px) {
+    .navbar { width: 95%; height: auto; }
+
+    .logo-container img { width: 200px; }
+
+    .t1 {
+        width: 90%;
+        left: 5%;
+        top: 350px;
+    }
+
+    /* Title images go full width on mobile */
+    .t-img1, .t-img2 { width: 100%; left: 0; }
+
+    .t-p01 { width: 90%; left: 5%; }
+
+    /* Center the button bar on mobile */
+    .b-bar { left: 50%; transform: translateX(-50%); }
+
+    /* Stack stats boxes vertically on mobile */
+    .stats-container {
+        flex-direction: column;
+        height: auto;
+        gap: 20px;
+        top: 850px;
+    }
+}
