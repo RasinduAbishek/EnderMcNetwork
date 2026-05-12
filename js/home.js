@@ -593,20 +593,6 @@ const eventsData = [
     reward: "Dragon Scale Gear + VIP",
     players: "200+ Expected",
     status: "STARTS IN"
-  },
-  {
-    id: 5,
-    title: "Ender Dragon Raid",
-    desc: "200+ players unite against the ultimate Ender Dragon boss with custom mechanics and massive HP. Every participant earns legendary loot.",
-    category: "Boss Raid",
-    badge: "soon",
-    icon: "🐉",
-    images: ["🐉", "🔮", "💀"],           // emoji placeholders
-    posted: Date.now() - 1 * 24 * 60 * 60 * 1000,
-    endsAt: Date.now() + 22 * 24 * 60 * 60 * 1000,
-    reward: "Dragon Scale Gear + VIP",
-    players: "200+ Expected",
-    status: "STARTS IN"
   }
 ];
 
@@ -708,20 +694,59 @@ const badgeMap = {
      images: ["../events/myfolder/img1.jpg", "🏝️"]
    ──────────────────────────────────────────────
 ================================================ */
-function render() {
-  const grid = document.getElementById("evGrid");
 
+/* ================================================
+   13. render()
+   Loops through eventsData and builds each event card,
+   injects into #evGrid, and initialises the slider
+   when more than 2 events are present.
+================================================ */
+
+function render() {
+  const grid   = document.getElementById("evGrid");
+  const evWrap = grid.parentElement; // .ev-wrap
+
+  /* ── Build the slider wrapper around #evGrid ── */
+  const wrapDiv = document.createElement("div");
+  wrapDiv.className = "ev-grid-wrap";
+
+  const viewport = document.createElement("div");
+  viewport.className = "ev-slider-viewport";
+
+  /* Move #evGrid inside the viewport */
+  grid.parentNode.insertBefore(wrapDiv, grid);
+  wrapDiv.appendChild(viewport);
+  viewport.appendChild(grid);
+
+  /* Prev / Next arrow buttons */
+  const prevBtn = document.createElement("button");
+  prevBtn.className = "ev-slider-btn prev";
+  prevBtn.innerHTML = "&#8592;";
+  prevBtn.setAttribute("aria-label", "Previous events");
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "ev-slider-btn next";
+  nextBtn.innerHTML = "&#8594;";
+  nextBtn.setAttribute("aria-label", "Next events");
+
+  wrapDiv.appendChild(prevBtn);
+  wrapDiv.appendChild(nextBtn);
+
+  /* Dots row */
+  const dotsRow = document.createElement("div");
+  dotsRow.className = "ev-dots";
+  wrapDiv.appendChild(dotsRow);
+
+  /* ── Build event cards ── */
   eventsData.forEach((ev, i) => {
 
-    /* Image slides – path vs emoji check */
     const imgSlides = ev.images.map(ic => {
-      const isPath = ic.includes(".");   // contains "." → file path; otherwise emoji placeholder
+      const isPath = ic.includes(".");
       return isPath
         ? `<div class="img-slide"><img src="${ic}" alt=""></div>`
         : `<div class="img-slide"><div class="ph">${ic}</div></div>`;
     }).join("");
 
-    /* Navigation dots */
     const imgDots = ev.images.map((_, j) =>
       `<button class="img-dot${j === 0 ? " active" : ""}" aria-label="Image ${j + 1}"></button>`
     ).join("");
@@ -733,7 +758,7 @@ function render() {
     card.innerHTML = `
       <div class="ecard-imgs" id="imgs${ev.id}">
         <div class="img-slides">${imgSlides}</div>
-        <div class="imgs-overlay"><img src="../events/test/raid/img1.jpg" alt=""></div>
+        <div class="imgs-overlay"></div>
         <button class="img-arr left"  aria-label="Previous">&#8592;</button>
         <button class="img-arr right" aria-label="Next">&#8594;</button>
         <div class="img-nav">${imgDots}</div>
@@ -785,11 +810,59 @@ function render() {
   });
 
 
-  /* ================================================
-     14. EVENTS SCROLL REVEAL
-     Adds .vis class to .ecard and .ev-hd elements when they
-     enter the viewport, triggering CSS fade + slide animations.
-  ================================================ */
+  /* ── Slider logic ──
+     Shows 2 cards per "page" (matching the 2-col grid).
+     Pages = Math.ceil(total / 2).
+     Slider moves the grid left by one full viewport width per page. */
+
+  const CARDS_PER_PAGE = 2;
+  const totalCards     = eventsData.length;
+  const totalPages     = Math.ceil(totalCards / CARDS_PER_PAGE);
+  let   currentPage    = 0;
+
+  /* Only activate slider if more than 2 events exist */
+  if (totalPages > 1) {
+
+    /* Build one dot per page */
+    for (let p = 0; p < totalPages; p++) {
+      const dot = document.createElement("button");
+      dot.className = "ev-dot" + (p === 0 ? " active" : "");
+      dot.setAttribute("aria-label", "Page " + (p + 1));
+      dot.addEventListener("click", () => goToPage(p));
+      dotsRow.appendChild(dot);
+    }
+
+    function goToPage(page) {
+      currentPage = Math.max(0, Math.min(page, totalPages - 1));
+
+      /* Slide the grid: each page = 100% of the viewport width */
+      grid.style.transform = `translateX(calc(-${currentPage * 100}% - ${currentPage * 24}px))`;
+
+      /* Update dots */
+      dotsRow.querySelectorAll(".ev-dot").forEach((d, i) =>
+        d.classList.toggle("active", i === currentPage)
+      );
+
+      /* Show/hide arrows at the boundaries */
+      prevBtn.classList.toggle("hidden", currentPage === 0);
+      nextBtn.classList.toggle("hidden", currentPage === totalPages - 1);
+    }
+
+    prevBtn.addEventListener("click", () => goToPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => goToPage(currentPage + 1));
+
+    /* Initial state */
+    goToPage(0);
+
+  } else {
+    /* Only 1 page — hide both arrows and dots */
+    prevBtn.style.display  = "none";
+    nextBtn.style.display  = "none";
+    dotsRow.style.display  = "none";
+  }
+
+
+  /* ── Scroll reveal for event cards and header ── */
   const evIo = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (e.isIntersecting) {
@@ -802,5 +875,104 @@ function render() {
   document.querySelectorAll(".ecard, .ev-hd").forEach(el => evIo.observe(el));
 }
 
-/* Render all event cards into the grid */
+/* Render all event cards into the slider */
 render();
+
+
+
+/* ================================================
+   FOOTER SCRIPTS
+   Add this block to the end of home.js.
+
+   1. Dynamic copyright year
+   2. Server IP copy-to-clipboard button
+   3. Footer scroll reveal (brand + nav + IP box)
+================================================ */
+
+
+/* ── 1. DYNAMIC COPYRIGHT YEAR ──
+   Automatically keeps the year in the footer
+   up to date without manual edits.               */
+const yearEl = document.getElementById("footerYear");
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+
+/* ── 2. SERVER IP COPY BUTTON ──
+   Copies the server IP text to the clipboard
+   when the copy button is clicked.
+   Shows a "✔ Copied!" confirmation for 2 seconds. */
+const ipCopyBtn = document.getElementById("ipCopyBtn");
+const ipCopied  = document.getElementById("ipCopied");
+const ipText    = document.getElementById("ipText");
+
+if (ipCopyBtn) {
+  ipCopyBtn.addEventListener("click", () => {
+    const ip = ipText ? ipText.textContent.trim() : "";
+
+    navigator.clipboard.writeText(ip).then(() => {
+      /* Show the confirmation message */
+      ipCopied.classList.add("show");
+
+      /* Change button icon to a checkmark temporarily */
+      ipCopyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>`;
+
+      /* Reset after 2 seconds */
+      setTimeout(() => {
+        ipCopied.classList.remove("show");
+        ipCopyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>`;
+      }, 2000);
+
+    }).catch(() => {
+      /* Fallback for browsers that block clipboard API */
+      const range = document.createRange();
+      range.selectNode(ipText);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand("copy");
+      window.getSelection().removeAllRanges();
+
+      ipCopied.classList.add("show");
+      setTimeout(() => ipCopied.classList.remove("show"), 2000);
+    });
+  });
+}
+
+
+/* ── 3. FOOTER SCROLL REVEAL ──
+   Each .footer-col fades + slides up when it
+   enters the viewport (IntersectionObserver).
+   Staggered via CSS transition-delay set inline. */
+const footerCols = document.querySelectorAll(".footer-col");
+
+const footerIo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("footer-vis");
+      footerIo.unobserve(e.target); /* animate only once */
+    }
+  });
+}, { threshold: 0.15 });
+
+footerCols.forEach((col, i) => {
+  /* Start hidden + shifted down */
+  col.style.opacity         = "0";
+  col.style.transform       = "translateY(28px)";
+  col.style.transition      = `opacity 0.6s ease ${i * 0.12}s, transform 0.6s ease ${i * 0.12}s`;
+
+  footerIo.observe(col);
+});
+
+/* .footer-vis restores visibility */
+document.head.insertAdjacentHTML("beforeend", `
+  <style>
+    .footer-col.footer-vis {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+  </style>
+`);

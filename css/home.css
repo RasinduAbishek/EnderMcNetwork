@@ -298,7 +298,7 @@ body, html {
     position: absolute;
     top: 0;
     width: 100%;
-    height: 750px;
+    height: 100%;
     object-fit: cover;
     z-index: -1;
     filter: brightness(150%) saturate(120%); /* slightly brightened & vivid */
@@ -308,7 +308,7 @@ body, html {
 #particles {
     position: absolute;
     width: 100%;
-    height: 700px;
+    height: 750px;
     top: 0;
     left: 0;
     z-index: 0;
@@ -318,7 +318,7 @@ body, html {
 .overlay {
     position: absolute;
     width: 100%;
-    height: 750px;
+    height: 100%;
     background: linear-gradient(163deg,
         rgba(0,0,0,0.36) 0%,
         rgba(10,0,20,0.79) 28%,
@@ -332,7 +332,7 @@ body, html {
     top: 0;
     left: 0;
     width: 100%;
-    height: 720px;
+    height: 100%;
     pointer-events: none; /* clicks pass through to elements below */
     z-index: 2;
 }
@@ -1052,15 +1052,79 @@ canvas#lpc2 {
     margin-top: 12px;
 }
 
-/* 2-column responsive grid for event cards */
+/* Events slider container */
+.ev-grid-wrap {
+    position: relative;
+    max-width: 960px;
+    margin: 0 auto;
+    z-index: 2;
+}
+
+/* Arrow buttons for the events slider */
+.ev-slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(236, 28, 255, 0.12);
+    border: 1px solid rgba(236, 28, 255, 0.4);
+    color: #ec1cff;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s;
+    backdrop-filter: blur(6px);
+}
+.ev-slider-btn:hover {
+    background: rgba(236, 28, 255, 0.28);
+    box-shadow: 0 0 18px rgba(236, 28, 255, 0.5);
+    transform: translateY(-50%) scale(1.1);
+}
+.ev-slider-btn.prev { left: -56px; }
+.ev-slider-btn.next { right: -56px; }
+.ev-slider-btn.hidden { opacity: 0; pointer-events: none; }
+
+/* Slider viewport - clips overflowing cards */
+.ev-slider-viewport {
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+/* Slider track - slides horizontally */
 .ev-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    max-width: 960px;
-    margin: 0 auto;
-    position: relative;
-    z-index: 2;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slider dots */
+.ev-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+}
+.ev-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(236, 28, 255, 0.25);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s;
+}
+.ev-dot.active {
+    background: #ec1cff;
+    width: 22px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px rgba(236, 28, 255, 0.6);
 }
 
 /* ── Event card ── */
@@ -1314,42 +1378,581 @@ canvas#lpc2 {
 }
 
 
+/* [RESPONSIVE BLOCK MOVED TO END OF FILE] */
 /* ================================================
-   6. RESPONSIVE MEDIA QUERIES
+   FOOTER
+   Add this block to the end of home.css.
 ================================================ */
 
-/* Medium screens (tablets, smaller laptops) */
-@media (max-width: 1400px) {
-    .navbar         { width: 90%; }
-    .t1             { width: 80%; left: 10%; }
-    .stats-container { width: 80%; }
+/* ── Positioning: sits below the events section ──
+   Adjust top value to match your .t-sec height.   */
+.site-footer {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 2700px; /* sits below the events section */
+    background: linear-gradient(180deg,
+        #000 0%,
+        #06000f 25%,
+        #0d0020 55%,
+        #06000f 80%,
+        #000 100%);
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
 }
 
-/* Small screens (mobile) */
+/* Neon top-edge glow line */
+.footer-topline {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(236, 28, 255, 0.3) 20%,
+        #ec1cff 50%,
+        rgba(236, 28, 255, 0.3) 80%,
+        transparent 100%);
+    box-shadow: 0 0 18px rgba(236, 28, 255, 0.7), 0 0 40px rgba(180, 0, 255, 0.4);
+    animation: footerLineGlow 3s ease-in-out infinite;
+}
+
+@keyframes footerLineGlow {
+    0%, 100% { opacity: 0.7; }
+    50%       { opacity: 1; }
+}
+
+/* Subtle radial glow blobs in the background */
+.site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 60% at 15% 50%, rgba(140, 0, 255, 0.10) 0%, transparent 100%),
+        radial-gradient(ellipse 55% 60% at 85% 50%, rgba(236, 28, 255, 0.07) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── Main content grid: 3 columns ── */
+.footer-inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.4fr;
+    gap: 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 64px 40px 48px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Shared column styles */
+.footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ── Column 1: Brand ── */
+.footer-logo {
+    width: 72px;
+    height: auto;
+    filter: drop-shadow(0 0 14px rgba(236, 28, 255, 0.75));
+    animation: float 4s ease-in-out infinite;
+}
+
+.footer-tagline {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Social icons row */
+.footer-socials {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/* Individual social icon button */
+.fsoc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(236, 28, 255, 0.07);
+    border: 1px solid rgba(236, 28, 255, 0.22);
+    color: rgba(236, 28, 255, 0.7);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.fsoc svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fsoc:hover {
+    background: rgba(236, 28, 255, 0.18);
+    border-color: rgba(236, 28, 255, 0.6);
+    color: #ec1cff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 16px rgba(236, 28, 255, 0.4);
+}
+
+/* ── Column 2: Nav links ── */
+.footer-col-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(236, 28, 255, 0.8);
+    margin: 0 0 4px;
+    text-shadow: 0 0 10px rgba(236, 28, 255, 0.4);
+}
+
+.footer-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-nav ul li a {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-nav ul li a:hover {
+    color: #ec1cff;
+    text-shadow: 0 0 10px rgba(236, 28, 255, 0.5);
+    transform: translateX(4px);
+}
+
+/* ── Column 3: Server IP ── */
+
+/* IP display box */
+.ip-box {
+    background: rgba(236, 28, 255, 0.05);
+    border: 1px solid rgba(236, 28, 255, 0.25);
+    border-radius: 14px;
+    padding: 14px 18px;
+    position: relative;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.ip-box:hover {
+    border-color: rgba(236, 28, 255, 0.55);
+    box-shadow: 0 0 22px rgba(236, 28, 255, 0.15);
+}
+
+.ip-label {
+    display: block;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: rgba(236, 28, 255, 0.6);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+/* IP address + copy button row */
+.ip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ip-text {
+    font-family: 'Rajdhani', 'Courier New', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 12px rgba(236, 28, 255, 0.4);
+    user-select: all;
+}
+
+/* Copy button */
+.ip-copy-btn {
+    background: rgba(236, 28, 255, 0.1);
+    border: 1px solid rgba(236, 28, 255, 0.3);
+    border-radius: 8px;
+    color: rgba(236, 28, 255, 0.8);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+}
+
+.ip-copy-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.ip-copy-btn:hover {
+    background: rgba(236, 28, 255, 0.25);
+    border-color: #ec1cff;
+    box-shadow: 0 0 14px rgba(236, 28, 255, 0.4);
+    transform: scale(1.1);
+}
+
+/* "✔ Copied!" confirmation message */
+.ip-copied {
+    font-size: 0.65rem;
+    color: #50e090;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.3s ease;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Shown by JS after copy */
+.ip-copied.show {
+    opacity: 1;
+    transform: translateY(0);
+    height: auto;
+}
+
+/* "Start Your MC Journey" CTA button */
+.footer-join-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    background: linear-gradient(135deg, #ec1cff, #8000ff);
+    border-radius: 12px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.35s ease;
+    box-shadow: 0 0 20px rgba(236, 28, 255, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shine sweep on hover */
+.footer-join-btn::before {
+    content: "";
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 200%; height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: rotate(45deg);
+    transition: 0.6s;
+}
+.footer-join-btn:hover::before { left: 100%; }
+
+.footer-join-btn:hover {
+    box-shadow: 0 0 40px rgba(236, 28, 255, 0.65);
+    transform: translateY(-3px);
+}
+
+/* Arrow icon inside the CTA button */
+.btn-arrow {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s;
+}
+.footer-join-btn:hover .btn-arrow {
+    transform: translateX(4px);
+}
+
+/* Java & Bedrock version note */
+.footer-version {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.28);
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+
+/* ── Bottom copyright bar ── */
+.footer-bottom {
+    border-top: 1px solid rgba(236, 28, 255, 0.1);
+    padding: 18px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.footer-bottom p {
+    font-size: 0.68rem;
+    color: rgba(255, 255, 255, 0.28);
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+/* "Rivex Tech Solutions" credit link */
+.footer-credit {
+    color: rgba(236, 28, 255, 0.6);
+    text-decoration: none;
+    transition: color 0.25s, text-shadow 0.25s;
+}
+.footer-credit:hover {
+    color: #ec1cff;
+    text-shadow: 0 0 8px rgba(236, 28, 255, 0.6);
+}
+
+
+/* [FOOTER RESPONSIVE MOVED TO END OF FILE] */
+
+
+/* ================================================
+   RESPONSIVE MEDIA QUERIES
+   Breakpoints:
+     1400px  – large tablets / small laptops
+     1024px  – tablets landscape
+      768px  – tablets portrait / large phones
+      480px  – phones
+================================================ */
+
+
+/* ── 1400px: Large tablets / small laptops ── */
+@media (max-width: 1400px) {
+
+    /* Navbar */
+    .navbar          { width: 90%; }
+    .navbar-brand img { left: auto; right: auto; left: 50%; transform: translateX(-50%); }
+
+    /* Hero */
+    .t1              { width: 80%; left: 10%; }
+    .stats-container { width: 80%; }
+
+    /* Game Modes */
+    .layout          { max-width: 90%; }
+
+    /* Events slider arrows: pull inside since viewport is narrower */
+    .ev-slider-btn.prev { left: 0; }
+    .ev-slider-btn.next { right: 0; }
+    .ev-grid-wrap        { padding: 0 40px; }
+
+    /* Footer */
+    .site-footer     { top: 2900px; }
+    .footer-inner    { gap: 32px; padding: 56px 32px 40px; }
+}
+
+
+/* ── 1024px: Tablets landscape ── */
+@media (max-width: 1024px) {
+
+    /* Navbar: shrink fixed-position links */
+    .navbar { width: 95%; }
+    .n1 { left: 30px; }
+    .n2 { left: 160px; }
+    .n3 { left: 285px; }
+    .nav-auth { right: 20px; }
+    .login-btn, .register-btn { width: 100px; font-size: 13px; }
+
+    /* Hero */
+    .logo-container img { width: 220px; }
+    .t1   { width: 88%; left: 6%; top: 160px; }
+    .t-img1 { width: 480px; left: 50%; transform: translateX(-50%); }
+    .t-img2 { width: 700px; left: 50%; transform: translateX(-50%); }
+    .t-p01  { width: 80%; left: 10%; font-size: 13px; }
+    .b-bar  { left: 50%; transform: translateX(-50%); }
+
+    /* Game modes: compact layout */
+    .layout { grid-template-columns: 1fr 180px 1fr; max-width: 95%; }
+    .gcard  { max-width: 220px; }
+    .logo-img { width: 140px; }
+
+    /* Events: 1-column grid on tablet */
+    .ev-grid { grid-template-columns: 1fr; }
+    .ev-grid-wrap { max-width: 480px; }
+    .ev-slider-btn.prev { left: -20px; }
+    .ev-slider-btn.next { right: -20px; }
+
+    /* Footer: 2-col layout */
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; } /* brand spans full width */
+    .site-footer  { top: 2700px; }
+}
+
+
+/* ── 768px: Tablets portrait / large phones ── */
 @media (max-width: 768px) {
-    .navbar { width: 95%; height: auto; }
 
-    .logo-container img { width: 200px; }
-
-    .t1 {
-        width: 90%;
-        left: 5%;
-        top: 350px;
+    /* ── Navbar: collapse to Bootstrap mobile menu ── */
+    .navbar {
+        width: 95%;
+        height: auto;
+        top: 16px;
+    }
+    /* Hide the absolutely-placed desktop nav links on mobile */
+    .n1, .n2, .n3 { position: relative; left: auto; top: auto; width: auto; height: auto; }
+    .nav-auth {
+        position: relative;
+        right: auto; top: auto;
+        padding: 12px 0 8px;
+        justify-content: center;
+    }
+    .navbar-brand img {
+        position: relative;
+        top: auto; left: auto;
+        transform: none;
+        width: 64px;
     }
 
-    /* Title images go full width on mobile */
-    .t-img1, .t-img2 { width: 100%; left: 0; }
+    /* ── Hero ── */
+    .logo-container {
+        margin-top: 140px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .logo-container img { width: 180px; }
 
-    .t-p01 { width: 90%; left: 5%; }
+    #logo-particles { width: 280px; }
 
-    /* Center the button bar on mobile */
-    .b-bar { left: 50%; transform: translateX(-50%); }
+    .t1 {
+        width: 92%;
+        left: 4%;
+        top: 320px;
+        height: auto;
+    }
+    .t-img1 {
+        position: relative;
+        width: 100%;
+        left: 0;
+        transform: none;
+    }
+    .t-img2 {
+        position: relative;
+        width: 100%;
+        height: auto;
+        top: 0;
+        transform: none;
+    }
+    .t-p01 {
+        position: relative;
+        width: 100%;
+        left: 0;
+        top: 0;
+        font-size: 12px;
+        text-align: center;
+        margin-top: 12px;
+    }
+    .b-bar {
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 0;
+        margin-top: 20px;
+        width: 280px;
+    }
+    .first-sec { padding-bottom: 60px; }
 
-    /* Stack stats boxes vertically on mobile */
+    /* ── Second section: Game Modes ── */
+    .second-sec { top: 680px; }
+
+    .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        gap: 24px;
+        max-width: 340px;
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
+    /* Center logo moves to top on mobile */
+    .center-col { order: -1; }
+    .logo-img   { width: 110px; }
+    canvas#lpc2 { width: 160px; height: 160px; }
+
+    .side-col.left, .side-col.right {
+        align-items: center;
+        padding: 0;
+    }
+    .gcard {
+        max-width: 100%;
+        width: 100%;
+        /* Reset the slide-in directions for mobile */
+        transform: translateY(20px) !important;
+    }
+    .gcard.vis { transform: translateY(0) !important; }
+
+    /* Hide SVG connector lines on mobile */
+    .conn-svg { display: none; }
+
+    /* ── Third section: Events ── */
+    .t-sec { top: 1350px; }
+
+    .ev-grid { grid-template-columns: 1fr; }
+    .ev-grid-wrap { padding: 0 16px; max-width: 100%; }
+    .ev-slider-btn { display: none; } /* use dots only on mobile */
+
+    .ev-hd h2 { font-size: 2rem; letter-spacing: 4px; }
+
+    /* Stats */
     .stats-container {
         flex-direction: column;
         height: auto;
-        gap: 20px;
+        gap: 16px;
         top: 850px;
+        width: 90%;
     }
+
+    /* ── Footer ── */
+    .site-footer { top: 2900px; }
+    .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 44px 20px 32px;
+    }
+    .footer-brand { align-items: center; text-align: center; }
+    .footer-socials { justify-content: center; }
+    .footer-nav ul  { align-items: center; }
+    .footer-bottom  { padding: 16px 20px; }
+}
+
+
+/* ── 480px: Small phones ── */
+@media (max-width: 480px) {
+
+    /* Navbar */
+    .login-btn, .register-btn { width: 90px; font-size: 12px; }
+
+    /* Hero */
+    .logo-container { margin-top: 120px; }
+    .logo-container img { width: 140px; }
+    .t1 { top: 280px; width: 96%; left: 2%; }
+    .t-p01 { font-size: 11px; }
+    .b-bar { width: 240px; }
+    .join, .respwn { width: 100px; font-size: 12px; }
+
+    /* Game Modes */
+    .second-sec { top: 620px; }
+    .sec-hd h2  { font-size: 1.3rem; letter-spacing: 3px; }
+    .gcard      { padding: 14px 14px 12px; }
+    .gcard-name { font-size: 0.7rem; }
+
+    /* Events */
+    .t-sec { top: 1280px; }
+    .ev-hd h2 { font-size: 1.6rem; letter-spacing: 3px; }
+    .ev-wrap  { padding: 52px 12px 70px; }
+
+    /* Footer */
+    .site-footer   { top: 2700px; }
+    .footer-inner  { padding: 36px 16px 28px; }
+    .footer-join-btn { width: 100%; justify-content: center; }
+    .ip-text       { font-size: 0.88rem; }
 }
